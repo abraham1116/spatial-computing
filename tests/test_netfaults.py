@@ -57,6 +57,10 @@ class ChaosProxy:
         finally:
             for s in (a, b):
                 try:
+                    s.shutdown(socket.SHUT_RDWR)                      # on Linux close() alone does not wake a thread blocked in recv()
+                except OSError:
+                    pass
+                try:
                     s.close()
                 except OSError:
                     pass
