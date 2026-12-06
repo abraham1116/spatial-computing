@@ -4,7 +4,7 @@ Everything that has **not** been tested, why, what it needs, how to run it, and 
 
 Status legend: **ready** (script written, needs only the hardware), **design** (procedure described, nothing written), **external** (needs people or services, not code).
 
-Last reviewed: v0.9.0.
+Last reviewed: v0.31.0, 6 December 2026 (sections A to I keep their earlier numbering; new sections J, L and S are at the end).
 
 ## A. Hardware tests
 
@@ -81,8 +81,8 @@ Same benchmark on AC and battery, and cold versus after 10 minutes of load. Earl
 | G-4 | Recommendation quality: apply each kind of recommendation on a real fleet and re-measure; count how often the predicted saving appears | design, needs a real fleet and operators |
 | G-5 | GPU nodes: agent reading real `nvidia-smi` and the GPU-aware placement (`needs: {gpu: true}`) | design, needs an NVIDIA machine |
 | G-6 | Dashboard UI and alerting | **done in v0.13.0** ([HA.md](HA.md)): read-only local page, edge-triggered alerts, webhook; tested with a local webhook and a headless browser screenshot; not tested with many nodes or on a phone |
-| G-7 | Network faults: packet loss, high latency, partitions between agents and hub | design |
-| G-8 | Security: stolen agent token, replayed handshake, hostile agent flooding the hub (quotas exist, never stress-tested) | **partly done in v0.12.1**: replayed handshake rejected, silent peers dropped after 10 s (they held a thread forever before), connection cap of 512, oversized frames refused. Stolen token and flooding by an authenticated agent beyond quotas: not tested; external review still needed |
+| G-7 | Network faults: packet loss, high latency, partitions between agents and hub | **partly done in v0.31.0** (`tests/test_netfaults.py`): added latency, a connection cut mid-stream at three offsets, a black hole, recovery after the partition heals, 40 half-open connections; all produce clean errors within the timeout and the server keeps serving. **Simulated at the TCP level by a loopback proxy**: no real lossy link, no packet-loss rate, no partition between machines |
+| G-8 | Security: stolen agent token, replayed handshake, hostile agent flooding the hub (quotas exist, never stress-tested) | **partly done in v0.12.1**: replayed handshake rejected, silent peers dropped after 10 s (they held a thread forever before), connection cap of 512, oversized frames refused. Stolen token and flooding by an authenticated agent beyond quotas: not tested; external review still needed. **v0.31.0**: an authenticated flood (16 connections x 20 calls against a token limited to 40 operations) is held to exactly 40 accepted, 280 refused, 0 errors, three runs in a row, an honest tenant is still served and the audit ledger still verifies; one machine, loopback |
 
 | G-9 | Fair share, gang and affinity on a real fleet with real tenants (today: unit tests with injected clocks); preemption is not possible with synchronous agents | design |
 
@@ -103,7 +103,7 @@ Same benchmark on AC and battery, and cold versus after 10 minutes of load. Earl
 | Id | Test | State |
 |---|---|---|
 | C1 | Graphical Windows applications under Wine; a Windows VM route with a licensed image | **partly done in v0.15.0**: Wine's own Notepad was started and a Wine-owned on-screen window of 847 x 635 appeared (found through CoreGraphics, `benchmarks/hardware/wine_windows.swift`); window contents were not captured (no screen-recording permission), and no application other than Notepad was tried. Windows VM route: not built (no licence) |
-| C2 | OCI containers; comparison against Docker Desktop, UTM, Parallels, CrossOver | **partly done in v0.15.0**: the `container` route runs a static Linux ELF in Docker (via Colima) or Podman: read-only root, no network, no capabilities, non-root, 256 MiB, 64 processes (tests check each of these). Podman 5.8.10 (applehv machine) passes the same three container tests (`SPATIAL_OCI=podman`). Not done: comparison with Docker Desktop, UTM, Parallels, CrossOver (not installed or paid). Added in v0.21.0: a foreign-architecture image (ARM64 from this x86_64 Mac) runs through QEMU user-mode emulation when the daemon has it registered, with the same isolation flags; not run on real ARM robotics/automotive hardware. The fleet's remote runner (SWP/1) now gates on the node's own architecture instead of a hardcoded x86_64, so an ARM64 node could join a fleet; its micro-VM sandbox is still x86_64-only (no aarch64 kernel/busybox vendored), a separate piece of work |
+| C2 | OCI containers; comparison against Docker Desktop, UTM, Parallels, CrossOver | **partly done in v0.15.0**: the `container` route runs a static Linux ELF in Docker (via Colima) or Podman: read-only root, no network, no capabilities, non-root, 256 MiB, 64 processes (tests check each of these). Podman 5.8.10 (applehv machine) passes the same three container tests (`SPATIAL_OCI=podman`). Not done: comparison with Docker Desktop, UTM, Parallels, CrossOver (not installed or paid). Added in v0.21.0: a foreign-architecture image (ARM64 from this x86_64 Mac) runs through QEMU user-mode emulation when the daemon has it registered, with the same isolation flags; not run on real ARM robotics/automotive hardware. The fleet's remote runner (SWP/1) now gates on the node's own architecture instead of a hardcoded x86_64, so an ARM64 node could join a fleet; its micro-VM sandbox is still x86_64-only (no aarch64 kernel/busybox vendored), a separate piece of work. **6 Dec 2026 (v0.31.0)**: the 10 container tests that had been skipped for lack of a daemon were run through Colima on this x86_64 Mac and pass (23 passed in `test_runtime.py` and `test_real_servers.py`). The micro-VM tests also ran (QEMU from MacPorts in `/opt/local/bin`, which a reduced shell PATH hides: with it the full suite gives 319 passed, 2 skipped). Still skipped: the ARM64 emulation test (no QEMU binfmt handler registered in the Colima VM: run `docker run --privileged --rm tonistiigi/binfmt --install arm64` yourself, an automated attempt was refused by the permission classifier) and a test that only runs when Wine is absent |
 | C3 | Remote desktop and application streaming | **built in v0.16.0**: `spatial desktop xterm|xclock|mousepad` runs the app in a container (Xvfb, openbox, x11vnc) and serves it through noVNC, published on 127.0.0.1 with a one-time password, no capabilities, read-only root, 512 MiB. Verified: the xterm window rendered in a browser through noVNC (screenshot), a real RFB banner behind the websocket, loopback-only listener, unknown apps refused (a test). Added later in v0.17.0: clipboard off switch and a view-only password, verified with a real RFB client (the watcher's keystrokes did nothing, the owner's command ran). Several people can connect at once (shared session). Added in v0.18.0: single-file upload and download through the container runtime (binary-safe, 16 MiB, safe names, tested), `xcalc`. Not done: audio, a file-manager window, drag and drop, a real network |
 | C4 | A guest with network or writable shared folders (the micro-VM has neither) | **done for the container route in v0.15.0**: `allow_network` and `share_dir` (a copy into a volume and back, no links followed); the micro-VM still has neither |
 | C5 | Adversarial test of the sandbox: malicious ELF trying to escape the micro-VM | design, needs a security professional |
@@ -137,6 +137,51 @@ Same benchmark on AC and battery, and cold versus after 10 minutes of load. Earl
 | F5 | Export-control qualification; data-protection review | external |
 | F6 | Pricing test | external |
 | F7 | Check the financial model's key input (the saving rate) against pilot data | external; depends on F2 |
+
+## J. Recent modules (added after v0.9.0)
+
+| Id | Module | Not done | State |
+|---|---|---|---|
+| J-1 | `spatial market` | A real rental (needs an account, spends money, and a legal review of resale and of the BIS remote-access rule of 16 Nov 2026: see private note 22); RunPod (needs an API key: HTTP 401 without one); a larger inventory | The public endpoint returned 64 offers with `truncated: false` on GET and on POST, and rejects query parameters (`limit: Extra inputs are not permitted`): so 64 is that endpoint's fixed public view, not a flagged sample. Price history (`--record`, `--history`) exists since v0.31.0 but holds only what the user records |
+| J-2 | `spatial verify` | Redundant execution against a rented, untrusted provider; NVIDIA or AMD hardware; collusion | design, needs a rental and a go-ahead |
+| J-3 | `spatial screen` | A real hardware fault: every fault in the tests is injected. Replay of a **real workload** with real data on a second device (the ByteDance OSDI 2026 finding: synthetic micro-tests miss over 60 % of defective GPUs); voting between remote nodes through the fleet (today the executors are local callables) | design for the two last points; `--repeats` (intermittent faults) added in v0.31.0 |
+| J-4 | `spatial attest` | A verifier who pins the public key through another channel; key rotation and revocation; an external review of the format | tested for tampering, removal and edit of a chained history; identity is not established unless the key is pinned |
+| J-5 | `spatial automotive` | Any measurement on a real chip (specs are declared); memory, bandwidth, thermal and deadline models | design, needs hardware and a partner |
+| J-6 | `pk_*` verticals | A real client model and data (synthetic only today) | external |
+| J-7 | Measured utilization (hardware counters), power cap in the planner objective | Not built: needs counters (NVIDIA/AMD) and measured watts (A3) | design |
+
+## L. The owner's own language models (planned)
+
+The owner will test Spatial Computing on their new LLMs. Nothing below has run. The existing harness is `benchmarks/bench_llm.py`
+over `spatial.ai.llm.LlamaServer` (a llama.cpp server); another serving stack needs a small adapter with the same three calls
+(`healthy()`, `complete(prompt, n, cache_prompt)`).
+
+| Id | Test | What is recorded | Pass |
+|---|---|---|---|
+| L-1 | Prefix-cache reuse on each model | recompute time, cached time, tokens reused, same answer or not | Answers identical, saving reported per prompt length (H-8 measured one small CPU model) |
+| L-2 | Cost per million tokens per device | tokens per second x the machine's hourly price, with the price stated as measured or assumed | A table per model and device; the planner's estimate against the measurement |
+| L-3 | **Replay agreement under greedy decoding** | for each prompt, temperature 0 and a fixed seed on two executors (two devices or two machines): share of token-identical outputs and the position of the first divergence | A reported rate. Do not assume 100 %: floating-point kernels depend on batch size and hardware |
+| L-4 | Self-consistency | the same prompt twice on the same device (`spatial screen --repeats`) | Identical, or the unit is flagged unstable |
+| L-5 | KV-cache restore versus recompute policy calibrated from L-1 and L-2 | policy choice against what was cheaper in reality | Picks the cheaper option on at least 90 % of prompts and cuts end-to-end cost per token by at least 20 % against a tuned baseline (the go/no-go figure of the business plan); otherwise say so |
+| L-6 | The same suite on the SPU once it can run work (section S) | as above | as above |
+
+Record for every run: model name and version, quantization, parameter count, serving software and version, hardware, prompt set,
+repository commit; chain the results with `spatial attest`. One model, one prompt length or one machine says nothing about the others.
+
+## S. SPU (new accelerator architecture), planned
+
+Contract and checklist: [SPU.md](SPU.md). Nothing exists yet.
+
+| Id | Test | State |
+|---|---|---|
+| S-1 | The owner defines the SPU (what it is, workload, formats, memory, access path, state) | waiting for the owner |
+| S-2 | Discovery and a `run()` branch that tells the truth about whether it can execute | design |
+| S-3 | Known-answer, bit-exact against the CPU (`collatz`) | design, needs S-2 |
+| S-4 | `spatial screen` with the SPU as an executor, repeats, and the real workload replayed | design, needs S-2 |
+| S-5 | Planner decision quality with an SPU variant on unseen sizes | design, needs S-2 |
+| S-6 | Measured power and price, labelled as measured | design, needs hardware or a simulator with a power model |
+| S-7 | Language-model suite (L-1 to L-5) on the SPU | design |
+| S-8 | Name and trademark check ("Sparse Processing Unit" already exists) | external |
 
 ## What each missing item would change
 

@@ -55,7 +55,7 @@ Everything that needs hardware or people is tracked, with how to run it, in [`do
 
 ## SPATIAL Q
 
-**Removed in v0.22.0** (with the scientific/simulation/holographic engines): the market this project targets — ad-tech, credit, insurance, security, content moderation, telecom, gaming, automotive, robotics compute placement — has no use for a quantum language, and the engine added surface area without serving that direction. See CHANGELOG.
+**Removed in v0.23.0** (with the scientific/simulation/holographic engines): the market this project targets — ad-tech, credit, insurance, security, content moderation, telecom, gaming, automotive, robotics compute placement — has no use for a quantum language, and the engine added surface area without serving that direction. See CHANGELOG.
 
 ## Other engines
 - [x] AI: toy transformer with a real KV cache, restore-versus-recompute measured through the tiered store (v0.4)

@@ -10,3 +10,4 @@ benchmarks/build/
 .vercel/
 dist/
 build/
+uv.lock
