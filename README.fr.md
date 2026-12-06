@@ -46,11 +46,24 @@ spatial run app.elf  # exécution par la première route réalisable
 spatial bench all    # refait les mesures et régénère le tableau
 ```
 
+Modules plus récents (voir `docs/` et `CHANGELOG.md`) :
+
+```bash
+spatial market --gpu H100                 # prix GPU en direct (Vast.ai), lecture seule, aucun compte, aucune dépense
+spatial market --record prix.jsonl        # + un instantané horodaté ; --history prix.jsonl pour relire
+spatial verify --family collatz --exact   # exécution redondante : même noyau sur 2 appareils ou plus, comparaison
+spatial screen --repeats 3                # dépistage de flotte : vote, exécuteur fautif, instable, traînard
+spatial attest run --out rapport.json     # attestation signée (intégrité, pas identité) avec historique chaîné
+spatial automotive --file vehicule.json   # placement de tâches sur puces déclarées (aucune puce réelle)
+```
+
 ## Ce que Spatial ne fait pas
 
 - Il n'ajoute pas de RAM : la mémoire compressée, sur disque ou distante est typée `far_memory`, jamais `ram`.
 - Il ne confond pas virtualisation et ressource supplémentaire.
 - Il n'expose jamais la machine : les serveurs écoutent sur `127.0.0.1` sauf `--allow-remote` explicite.
+- Un test à réponse connue ne prouve pas la santé d'un GPU : la corruption silencieuse dépend des données (papier OSDI 2026 de ByteDance : les micro-tests synthétiques ratent plus de 60 % des GPU défectueux). Seul le rejeu de la charge réelle compte, et aucune panne réelle n'a été observée ici : les fautes des tests sont injectées.
+- Il ne loue aucun GPU et ne dépense rien sans accord explicite ; les exécutions sur NVIDIA ou AMD réels restent à faire.
 
 ## Open-core
 

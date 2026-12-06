@@ -242,7 +242,7 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>Deux machines réelles ou plus</td><td>Agents sur de vrais hôtes, all-reduce sur un vrai réseau, vitesse par nœud au lieu d'une hypothèse</td></tr>
 <tr><td>Un wattmètre (<code>sudo powermetrics</code>)</td><td>L'énergie par exécution est estimée aujourd'hui, pas mesurée</td></tr>
 <tr><td>Un GPU AMD</td><td>Compiler et exécuter la source HIP générée</td></tr>
-<tr><td>CXL, RDMA, Apple Silicon, plus de temps de matériel quantique</td><td>Étudiés sur le papier ou testés une fois</td></tr></tbody></table>
+<tr><td>CXL, RDMA, Apple Silicon</td><td>Étudiés sur le papier ou testés une fois</td></tr></tbody></table>
 <h2>Demande des gens ou des comptes</h2>
 <ul><li>Revue de sécurité indépendante du protocole SWP/2 et test adverse du bac à sable micro-VM.</li>
 <li>Une exécution cloud facturée, pour comparer l'estimation en dollars du planificateur à une facture.</li>

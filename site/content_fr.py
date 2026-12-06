@@ -4,11 +4,12 @@ from scaffold import CFG, E, OUT, REPO, ROOT, alt_url, doc, head, nav, out_block
 import scaffold as S
 import pages_new
 import pages_console
+import pages_trust
 
 NAV_GROUPS = [
-    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide")]),
+    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage")]),
     ("Console", [("console", "Console et comptes"), ("api", "API REST")]),
-    ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion")]),
+    ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion"), ("trust", "Confiance et vérification")]),
     ("Exploitation", [("operations", "Exploitation")]),
     ("Référence", [("cli", "Commandes"), ("security", "Sécurité"), ("results", "Résultats"), ("limits", "Limitations"), ("roadmap", "Feuille de route"), ("changelog", "Versions")]),
 ]
@@ -40,6 +41,8 @@ def docs():
 <a href="console.html"><b>Console</b><span>Créer un compte, une app, une clé d'API ; envoyer des jobs ; suivre l'usage et payer.</span></a>
 <a href="quickstart.html"><b>Démarrage rapide</b><span>De zéro à un premier job, avec la console ou la CLI.</span></a>
 <a href="api.html"><b>API REST</b><span>Tout ce que fait la console, pour les scripts.</span></a>
+<a href="usecases.html"><b>Cas d'usage</b><span>Où le même mécanisme de placement s'applique, et ce qui est montré ou non.</span></a>
+<a href="trust.html"><b>Confiance et vérification</b><span>Exécuter deux fois, voter, repérer l'appareil isolé, signer le résultat.</span></a>
 <a href="compute.html"><b>Compute Engine</b><span>Détecter, surveiller, comparer des stratégies, déporter.</span></a>
 <a href="memory.html"><b>Mémoire à étages</b><span>Chaud, compressé, lointain : un échange chiffré, pas de la RAM.</span></a>
 <a href="runtime.html"><b>Runtime Engine</b><span>Inspecter un binaire, choisir une route, l'exécuter isolé.</span></a>
@@ -278,6 +281,7 @@ print(st.stats())</code></pre>
 
     pages_new.fr()
     pages_console.render("fr")
+    pages_trust.render("fr")
 
 
 if __name__ == "__main__":

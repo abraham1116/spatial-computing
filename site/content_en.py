@@ -3,11 +3,12 @@ from scaffold import CFG, E, OUT, REPO, ROOT, alt_url, doc, head, nav, out_block
 import scaffold as S
 import pages_new
 import pages_console
+import pages_trust
 
 NAV_GROUPS = [
-    ("Get started", [("index", "Overview"), ("quickstart", "Quickstart")]),
+    ("Get started", [("index", "Overview"), ("quickstart", "Quickstart"), ("usecases", "Use cases")]),
     ("Console", [("console", "Console and accounts"), ("api", "REST API")]),
-    ("Engines", [("planner", "Planner"), ("fleet", "Fleet"), ("compute", "Compute Engine"), ("memory", "Tiered memory"), ("runtime", "Runtime Engine"), ("accelerators", "Accelerators"), ("interconnect", "Interconnect")]),
+    ("Engines", [("planner", "Planner"), ("fleet", "Fleet"), ("compute", "Compute Engine"), ("memory", "Tiered memory"), ("runtime", "Runtime Engine"), ("accelerators", "Accelerators"), ("interconnect", "Interconnect"), ("trust", "Trust and verification")]),
     ("Operate", [("operations", "Operations")]),
     ("Reference", [("cli", "Commands"), ("security", "Security"), ("results", "Results"), ("limits", "Limitations"), ("roadmap", "Roadmap"), ("changelog", "Changelog")]),
 ]
@@ -37,6 +38,8 @@ def docs():
 <a href="console.html"><b>Console</b><span>Create an account, an app, an API key; send jobs; watch usage and pay.</span></a>
 <a href="quickstart.html"><b>Quickstart</b><span>From zero to a first job, with the console or the CLI.</span></a>
 <a href="api.html"><b>REST API</b><span>Everything the console does, for scripts.</span></a>
+<a href="usecases.html"><b>Use cases</b><span>Where the same placement mechanism applies, and what is and is not shown.</span></a>
+<a href="trust.html"><b>Trust and verification</b><span>Run the same job twice, vote, flag the odd device, sign the result.</span></a>
 <a href="compute.html"><b>Compute Engine</b><span>Detect, monitor, compare strategies, offload.</span></a>
 <a href="memory.html"><b>Tiered memory</b><span>Hot, compressed, far: a priced trade-off, not RAM.</span></a>
 <a href="runtime.html"><b>Runtime Engine</b><span>Inspect a binary, pick a route, run it isolated.</span></a>
@@ -276,3 +279,4 @@ print(st.stats())</code></pre>
 
     pages_new.en()
     pages_console.render("en")
+    pages_trust.render("en")

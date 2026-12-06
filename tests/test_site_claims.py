@@ -24,3 +24,23 @@ def test_docs_index_has_no_hardcoded_version_or_count():
         src = (SITE / f).read_text()
         assert "@@V@@" in src and "@@N@@" in src, f"{f}: status callout must use the placeholders"
         assert not re.search(r"Version 0\.\d+\.\d+\.", src), f"{f}: hardcoded version in the status callout"
+
+
+def test_public_site_pages_do_not_present_removed_engines_as_current():
+    """The quantum, scientific, simulation and holographic engines were removed in 0.23.0; a French landing line still
+    advertised 'le quantique' afterwards. content_en/content_fr may mention the removal as history; nothing else may."""
+    for f in ("landing_new.py", "pages_new.py", "pages_console.py", "pages_trust.py"):
+        src = (SITE / f).read_text().lower()
+        for word in ("quantum", "quantique", "spatial q", "holograph"):
+            assert word not in src, f"{f} mentions {word!r}"
+
+
+def test_every_relative_link_in_the_built_site_resolves():
+    broken = []
+    for p in SITE.rglob("*.html"):
+        for h in re.findall(r'href="([^"#?]+)', p.read_text()):
+            if h.startswith(("http", "mailto:", "//")):
+                continue
+            if not (p.parent / h).resolve().exists():
+                broken.append((str(p.relative_to(SITE)), h))
+    assert not broken, broken[:10]
