@@ -1,0 +1,148 @@
+{
+ "context": {
+  "date": "2026-12-06 19:05:55 +0100",
+  "model": "MacBookPro14,1",
+  "cpu": "Intel(R) Core(TM) i7-7660U CPU @ 2.50GHz",
+  "os": "macOS 13.7.8",
+  "arch": "x86_64",
+  "power_source": "Now drawing from 'AC Power'",
+  "battery": "-InternalBattery-0 (id=6815843)\t69%; charging; 1:32 remaining present: true",
+  "energy_measurable": false,
+  "system_before": {
+   "ts": 1796580355.91714,
+   "cpu_percent": 69.2,
+   "load1": 190.94140625,
+   "ram_total": 17179869184,
+   "ram_available": 6059864064,
+   "ram_used_percent": 64.7,
+   "swap_used": 5781848064,
+   "swap_total": 7516192768,
+   "compressor_logical_bytes": 14629359616,
+   "compressor_physical_bytes": 1645064192,
+   "compressor_ratio": 8.89,
+   "compressor_saved_bytes": 12984295424,
+   "swapins": 5194969,
+   "swapouts": 6654285,
+   "memory_pressure": "normal"
+  }
+ },
+ "n": 64,
+ "kdim": 512,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "strides": [
+  1,
+  7,
+  13
+ ],
+ "rows": [
+  {
+   "seed": 1,
+   "int_cpu_and_metal_equal_numpy_in_every_order": true,
+   "float_cpu_vs_metal_share_equal": [
+    0.071533203125,
+    0.0771484375,
+    0.079345703125
+   ],
+   "float_order_change_cpu_share_equal": [
+    0.052734375,
+    0.052001953125
+   ],
+   "float_order_change_metal_share_equal": [
+    1.0,
+    1.0
+   ],
+   "float_offset_cpu_vs_metal_share_equal": [
+    0.302978515625,
+    0.290283203125,
+    0.298583984375
+   ],
+   "float_offset_order_change_cpu_share_equal": [
+    0.122314453125,
+    0.12158203125
+   ],
+   "float_offset_order_change_metal_share_equal": [
+    0.11376953125,
+    0.1259765625
+   ]
+  },
+  {
+   "seed": 2,
+   "int_cpu_and_metal_equal_numpy_in_every_order": true,
+   "float_cpu_vs_metal_share_equal": [
+    0.072021484375,
+    0.068115234375,
+    0.075927734375
+   ],
+   "float_order_change_cpu_share_equal": [
+    0.059814453125,
+    0.0517578125
+   ],
+   "float_order_change_metal_share_equal": [
+    1.0,
+    1.0
+   ],
+   "float_offset_cpu_vs_metal_share_equal": [
+    0.283935546875,
+    0.28564453125,
+    0.27978515625
+   ],
+   "float_offset_order_change_cpu_share_equal": [
+    0.110107421875,
+    0.112060546875
+   ],
+   "float_offset_order_change_metal_share_equal": [
+    0.114013671875,
+    0.108642578125
+   ]
+  },
+  {
+   "seed": 3,
+   "int_cpu_and_metal_equal_numpy_in_every_order": true,
+   "float_cpu_vs_metal_share_equal": [
+    0.07421875,
+    0.082275390625,
+    0.075927734375
+   ],
+   "float_order_change_cpu_share_equal": [
+    0.057861328125,
+    0.05517578125
+   ],
+   "float_order_change_metal_share_equal": [
+    1.0,
+    1.0
+   ],
+   "float_offset_cpu_vs_metal_share_equal": [
+    0.294921875,
+    0.29443359375,
+    0.29248046875
+   ],
+   "float_offset_order_change_cpu_share_equal": [
+    0.116943359375,
+    0.111572265625
+   ],
+   "float_offset_order_change_metal_share_equal": [
+    0.1318359375,
+    0.114990234375
+   ]
+  }
+ ],
+ "screen_cpu_cpu_metal": {
+  "int": {
+   "healthy": true,
+   "reason": "all 3 executors agree"
+  },
+  "float": {
+   "healthy": false,
+   "reason": "outlier(s) against a 2-of-3 majority: metal"
+  },
+  "float_offset": {
+   "healthy": false,
+   "reason": "outlier(s) against a 2-of-3 majority: metal"
+  }
+ },
+ "note": "Integer: identical on numpy, CPU and GPU in every order. Float: CPU and GPU differ and are order-sensitive; the plain float twin was order-invariant on Metal, which we attribute to the compiler rewriting (a*s1)*(b*s2) as (a*b)*s1*s2 (the offset twin removes that). The rewrite was inferred from behaviour, not read in the generated code. One machine, one GPU (Intel Iris Plus 640)."
+}

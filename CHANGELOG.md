@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Two re-runnable experiments and their results (`benchmarks/bench_gemm_exactness.py`, `benchmarks/bench_replay.py`; see `docs/VERIFY.md`, section "Measured: how far two devices agree"): an int8 matrix product is bit-identical on numpy, the Numba CPU and the Metal GPU in every accumulation order, while its float twin is not (CPU against GPU equal on 7 to 30 % of outputs, depending on whether the compiler can rewrite it); a real 0.5B language model replays identically across thread count, batch size and flash attention (16/16) but not with an 8-bit KV cache (2/16). One machine, one GPU, one small model, CPU inference only.
+
 ## 0.31.0
 - `spatial attest` (`spatial/attest.py`): signed health attestations. A screening result is signed with Ed25519 (private key file mode 600, never printed, never overwritten) and chained in an append-only history: each report carries the hash of the previous one, so removing or editing an old report breaks the chain. Integrity, **not identity**: the public key travels with the report, so a verifier must pin it (`--pubkey`). Reports state their scope and their own limits and omit host name and user.
 - `spatial screen --repeats N`: a device that contradicts itself across runs is reported `unstable` and left out of the vote. Docs and reports now say what ByteDance's OSDI 2026 paper found on 23 defective production GPUs: synthetic micro-benchmarks miss over 60 % of them, SDC being data- and unit-specific, so a known-answer kernel is a first filter and replaying the real workload is what counts (read from the primary PDF, along with Meta's and Databricks' engineering posts).

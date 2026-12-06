@@ -1,0 +1,219 @@
+{
+ "context": {
+  "date": "2026-12-06 20:02:56 +0100",
+  "model": "MacBookPro14,1",
+  "cpu": "Intel(R) Core(TM) i7-7660U CPU @ 2.50GHz",
+  "os": "macOS 13.7.8",
+  "arch": "x86_64",
+  "power_source": "Now drawing from 'AC Power'",
+  "battery": "-InternalBattery-0 (id=6815843)\t100%; charged; 0:00 remaining present: true",
+  "energy_measurable": false,
+  "system_before": {
+   "ts": 1796583776.864063,
+   "cpu_percent": 41.2,
+   "load1": 108.0234375,
+   "ram_total": 17179869184,
+   "ram_available": 5943685120,
+   "ram_used_percent": 65.4,
+   "swap_used": 5209849856,
+   "swap_total": 6442450944,
+   "compressor_logical_bytes": 13961486336,
+   "compressor_physical_bytes": 1838460928,
+   "compressor_ratio": 7.59,
+   "compressor_saved_bytes": 12123025408,
+   "swapins": 8324512,
+   "swapouts": 9678739,
+   "memory_pressure": "normal"
+  }
+ },
+ "model_file_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+ "image": "ghcr.io/ggml-org/llama.cpp:server",
+ "n_predict": 48,
+ "n_prompts": 16,
+ "greedy": true,
+ "baseline": "A_t1 (1 thread)",
+ "summary_vs_baseline": {
+  "A_t1_repeat": {
+   "identical_completions": "16/16",
+   "share_identical": 1.0,
+   "mean_share_of_text_before_first_divergence": 1.0
+  },
+  "B_t2": {
+   "identical_completions": "16/16",
+   "share_identical": 1.0,
+   "mean_share_of_text_before_first_divergence": 1.0
+  },
+  "C_t2_batch32": {
+   "identical_completions": "16/16",
+   "share_identical": 1.0,
+   "mean_share_of_text_before_first_divergence": 1.0
+  },
+  "D_flash_attn": {
+   "identical_completions": "16/16",
+   "share_identical": 1.0,
+   "mean_share_of_text_before_first_divergence": 1.0
+  },
+  "E_kv_cache_q8": {
+   "identical_completions": "2/16",
+   "share_identical": 0.125,
+   "mean_share_of_text_before_first_divergence": 0.431
+  }
+ },
+ "tokens_per_s": {
+  "A_t1": 1.8773375762444475,
+  "A_t1_repeat": 1.6080082486228846,
+  "B_t2": 0.9653454714363747,
+  "C_t2_batch32": 0.815008012720522,
+  "D_flash_attn": 1.9165112181059891,
+  "E_kv_cache_q8": 14.190351202037183
+ },
+ "configs": {
+  "A_t1": [
+   "-t",
+   "1"
+  ],
+  "A_t1_repeat": [
+   "-t",
+   "1"
+  ],
+  "B_t2": [
+   "-t",
+   "2"
+  ],
+  "C_t2_batch32": [
+   "-t",
+   "2",
+   "-b",
+   "32",
+   "-ub",
+   "32"
+  ],
+  "D_flash_attn": [
+   "-t",
+   "2",
+   "-fa",
+   "on"
+  ],
+  "E_kv_cache_q8": [
+   "-t",
+   "2",
+   "-fa",
+   "on",
+   "-ctk",
+   "q8_0",
+   "-ctv",
+   "q8_0"
+  ]
+ },
+ "note": "one small model (Qwen2.5-0.5B Q4_K_M), CPU only, 2 vCPUs in a VM; says nothing about other models, hardware or batch sizes",
+ "outputs": {
+  "A_t1": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is located in the south of France, on the Atlantic Ocean. It is the capital of the department of Paris. It is also the capital of the",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter a number: \")) \nprint(fibonacci",
+   " The temperature is 25 degrees Celsius. The sky is clear and the clouds are mostly white. The sky is mostly clear and the clouds are mostly white. The weather is nice today. The temperature is 25 degrees Celsius. The",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. The answer is 391.",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of endless blue,\nAnd the waves are a dance of light. \n\n",
+   ": \u2460 The first law states that the total entropy of a closed system must be conserved; \u2461 The second law states that the total entropy of a closed system must increase; \u2462 The third law states that the",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this code? The `range(1, 6)`",
+   " qu'il est facile de comprendre et de calculer. Il est aussi facile de calculer les r\u00e9sultats de calculs d\u00e9terministes. Cependant, il est difficile de comprendre et de calculer les r\u00e9sultats de calculs non",
+   " a common issue that can lead to data loss. To mitigate this, a new algorithm is proposed that uses a combination of techniques to detect and recover data. The algorithm is designed to be efficient and scalable, ensuring that it can handle large datasets",
+   " there lived a young man named Tom. He was a kind-hearted and gentle man, and everyone in the village respected him. Tom was also a good cook, and he loved to cook food for his family and friends. He would often cook",
+   " name LIKE '%%' LIMIT 1000; \u4e3a\u4ec0\u4e48\u8fd9\u4e2a\u67e5\u8be2\u4f1a\u62a5\u9519\n\n\u5728SQL\u67e5\u8be2\u4e2d\uff0c`LIKE`\u5173\u952e\u5b57\u7528\u4e8e\u5339\u914d\u5b57\u7b26\u4e32\uff0c\u4f46\u5f53\u4f7f\u7528`LIKE '%%'`\u65f6\uff0c\u5b83\u4f1a\u5339\u914d\u4efb\u4f55",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```js\nlet str = \"Hello World\";\nlet reversed = str.reverse();\nconsole.log(reversed); // Output: \"dlroW olleH\"\n```\n\nIn this",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the presence of light. The products of photosynthesis are the energy, carbon dioxide, and water. The products of photosynthesis are the energy, carbon"
+  ],
+  "A_t1_repeat": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is located in the south of France, on the Atlantic Ocean. It is the capital of the department of Paris. It is also the capital of the",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter a number: \")) \nprint(fibonacci",
+   " The temperature is 25 degrees Celsius. The sky is clear and the clouds are mostly white. The sky is mostly clear and the clouds are mostly white. The weather is nice today. The temperature is 25 degrees Celsius. The",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. The answer is 391.",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of endless blue,\nAnd the waves are a dance of light. \n\n",
+   ": \u2460 The first law states that the total entropy of a closed system must be conserved; \u2461 The second law states that the total entropy of a closed system must increase; \u2462 The third law states that the",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this code? The `range(1, 6)`",
+   " qu'il est facile de comprendre et de calculer. Il est aussi facile de calculer les r\u00e9sultats de calculs d\u00e9terministes. Cependant, il est difficile de comprendre et de calculer les r\u00e9sultats de calculs non",
+   " a common issue that can lead to data loss. To mitigate this, a new algorithm is proposed that uses a combination of techniques to detect and recover data. The algorithm is designed to be efficient and scalable, ensuring that it can handle large datasets",
+   " there lived a young man named Tom. He was a kind-hearted and gentle man, and everyone in the village respected him. Tom was also a good cook, and he loved to cook food for his family and friends. He would often cook",
+   " name LIKE '%%' LIMIT 1000; \u4e3a\u4ec0\u4e48\u8fd9\u4e2a\u67e5\u8be2\u4f1a\u62a5\u9519\n\n\u5728SQL\u67e5\u8be2\u4e2d\uff0c`LIKE`\u5173\u952e\u5b57\u7528\u4e8e\u5339\u914d\u5b57\u7b26\u4e32\uff0c\u4f46\u5f53\u4f7f\u7528`LIKE '%%'`\u65f6\uff0c\u5b83\u4f1a\u5339\u914d\u4efb\u4f55",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```js\nlet str = \"Hello World\";\nlet reversed = str.reverse();\nconsole.log(reversed); // Output: \"dlroW olleH\"\n```\n\nIn this",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the presence of light. The products of photosynthesis are the energy, carbon dioxide, and water. The products of photosynthesis are the energy, carbon"
+  ],
+  "B_t2": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is located in the south of France, on the Atlantic Ocean. It is the capital of the department of Paris. It is also the capital of the",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter a number: \")) \nprint(fibonacci",
+   " The temperature is 25 degrees Celsius. The sky is clear and the clouds are mostly white. The sky is mostly clear and the clouds are mostly white. The weather is nice today. The temperature is 25 degrees Celsius. The",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. The answer is 391.",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of endless blue,\nAnd the waves are a dance of light. \n\n",
+   ": \u2460 The first law states that the total entropy of a closed system must be conserved; \u2461 The second law states that the total entropy of a closed system must increase; \u2462 The third law states that the",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this code? The `range(1, 6)`",
+   " qu'il est facile de comprendre et de calculer. Il est aussi facile de calculer les r\u00e9sultats de calculs d\u00e9terministes. Cependant, il est difficile de comprendre et de calculer les r\u00e9sultats de calculs non",
+   " a common issue that can lead to data loss. To mitigate this, a new algorithm is proposed that uses a combination of techniques to detect and recover data. The algorithm is designed to be efficient and scalable, ensuring that it can handle large datasets",
+   " there lived a young man named Tom. He was a kind-hearted and gentle man, and everyone in the village respected him. Tom was also a good cook, and he loved to cook food for his family and friends. He would often cook",
+   " name LIKE '%%' LIMIT 1000; \u4e3a\u4ec0\u4e48\u8fd9\u4e2a\u67e5\u8be2\u4f1a\u62a5\u9519\n\n\u5728SQL\u67e5\u8be2\u4e2d\uff0c`LIKE`\u5173\u952e\u5b57\u7528\u4e8e\u5339\u914d\u5b57\u7b26\u4e32\uff0c\u4f46\u5f53\u4f7f\u7528`LIKE '%%'`\u65f6\uff0c\u5b83\u4f1a\u5339\u914d\u4efb\u4f55",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```js\nlet str = \"Hello World\";\nlet reversed = str.reverse();\nconsole.log(reversed); // Output: \"dlroW olleH\"\n```\n\nIn this",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the presence of light. The products of photosynthesis are the energy, carbon dioxide, and water. The products of photosynthesis are the energy, carbon"
+  ],
+  "C_t2_batch32": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is located in the south of France, on the Atlantic Ocean. It is the capital of the department of Paris. It is also the capital of the",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter a number: \")) \nprint(fibonacci",
+   " The temperature is 25 degrees Celsius. The sky is clear and the clouds are mostly white. The sky is mostly clear and the clouds are mostly white. The weather is nice today. The temperature is 25 degrees Celsius. The",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. The answer is 391.",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of endless blue,\nAnd the waves are a dance of light. \n\n",
+   ": \u2460 The first law states that the total entropy of a closed system must be conserved; \u2461 The second law states that the total entropy of a closed system must increase; \u2462 The third law states that the",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this code? The `range(1, 6)`",
+   " qu'il est facile de comprendre et de calculer. Il est aussi facile de calculer les r\u00e9sultats de calculs d\u00e9terministes. Cependant, il est difficile de comprendre et de calculer les r\u00e9sultats de calculs non",
+   " a common issue that can lead to data loss. To mitigate this, a new algorithm is proposed that uses a combination of techniques to detect and recover data. The algorithm is designed to be efficient and scalable, ensuring that it can handle large datasets",
+   " there lived a young man named Tom. He was a kind-hearted and gentle man, and everyone in the village respected him. Tom was also a good cook, and he loved to cook food for his family and friends. He would often cook",
+   " name LIKE '%%' LIMIT 1000; \u4e3a\u4ec0\u4e48\u8fd9\u4e2a\u67e5\u8be2\u4f1a\u62a5\u9519\n\n\u5728SQL\u67e5\u8be2\u4e2d\uff0c`LIKE`\u5173\u952e\u5b57\u7528\u4e8e\u5339\u914d\u5b57\u7b26\u4e32\uff0c\u4f46\u5f53\u4f7f\u7528`LIKE '%%'`\u65f6\uff0c\u5b83\u4f1a\u5339\u914d\u4efb\u4f55",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```js\nlet str = \"Hello World\";\nlet reversed = str.reverse();\nconsole.log(reversed); // Output: \"dlroW olleH\"\n```\n\nIn this",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the presence of light. The products of photosynthesis are the energy, carbon dioxide, and water. The products of photosynthesis are the energy, carbon"
+  ],
+  "D_flash_attn": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is located in the south of France, on the Atlantic Ocean. It is the capital of the department of Paris. It is also the capital of the",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. The sky is blue because of the scattering of sunlight",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter a number: \")) \nprint(fibonacci",
+   " The temperature is 25 degrees Celsius. The sky is clear and the clouds are mostly white. The sky is mostly clear and the clouds are mostly white. The weather is nice today. The temperature is 25 degrees Celsius. The",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. The answer is 391.",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of endless blue,\nAnd the waves are a dance of light. \n\n",
+   ": \u2460 The first law states that the total entropy of a closed system must be conserved; \u2461 The second law states that the total entropy of a closed system must increase; \u2462 The third law states that the",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this code? The `range(1, 6)`",
+   " qu'il est facile de comprendre et de calculer. Il est aussi facile de calculer les r\u00e9sultats de calculs d\u00e9terministes. Cependant, il est difficile de comprendre et de calculer les r\u00e9sultats de calculs non",
+   " a common issue that can lead to data loss. To mitigate this, a new algorithm is proposed that uses a combination of techniques to detect and recover data. The algorithm is designed to be efficient and scalable, ensuring that it can handle large datasets",
+   " there lived a young man named Tom. He was a kind-hearted and gentle man, and everyone in the village respected him. Tom was also a good cook, and he loved to cook food for his family and friends. He would often cook",
+   " name LIKE '%%' LIMIT 1000; \u4e3a\u4ec0\u4e48\u8fd9\u4e2a\u67e5\u8be2\u4f1a\u62a5\u9519\n\n\u5728SQL\u67e5\u8be2\u4e2d\uff0c`LIKE`\u5173\u952e\u5b57\u7528\u4e8e\u5339\u914d\u5b57\u7b26\u4e32\uff0c\u4f46\u5f53\u4f7f\u7528`LIKE '%%'`\u65f6\uff0c\u5b83\u4f1a\u5339\u914d\u4efb\u4f55",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```js\nlet str = \"Hello World\";\nlet reversed = str.reverse();\nconsole.log(reversed); // Output: \"dlroW olleH\"\n```\n\nIn this",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the presence of light. The products of photosynthesis are the energy, carbon dioxide, and water. The products of photosynthesis are the energy, carbon"
+  ],
+  "E_kv_cache_q8": [
+   " Paris. It is the largest city in Europe and the second largest in the world. It is also the capital of the department of Paris. It is located in the south of France. It is situated on the banks of the Seine River",
+   " The sky is blue because of the scattering of sunlight by tiny particles in the atmosphere. \n\nThe sky is blue because of the scattering of sunlight by tiny particles in the atmosphere. This phenomenon is caused by the Earth's atmosphere, which contains tiny",
+   " \n    if n <= 1: \n        return n \n    else: \n        return (fibonacci(n-1) + fibonacci(n-2)) \n\nn = int(input(\"Enter the number of terms: \")) \nprint(\"",
+   " The temperature is 20 degrees Celsius. The weather is nice today. Le temps est agr\u00e9able aujourd'hui. Le temp\u00e9rature est de 20 degr\u00e9s Celsius. Le temps est agr\u00e9able aujourd'hui. \n\nTranslate to French:",
+   " 101, 103, 107. What is the sum of these prime numbers? To find the sum of the prime numbers greater than 100, we first identify the prime numbers in the given",
+   " 17 times 23 is 391. 391 is a prime number.\\n",
+   " The waves crash against the shore,\nWhispering secrets to the sea,\nAnd the sky is a canvas of blue. \n\nThe sea is vast and deep,\nA canvas of blue and white,\nAnd the waves are a dance of light.",
+   ": \u2460 the first law of thermodynamics states that the total entropy of a closed system must be conserved; \u2461 the second law of thermodynamics states that the total entropy of a closed system must be decreasing; \ufffd",
+   " written as `list comprehension = [x**2 for x in range(1, 6)]`. What is the purpose of the `range(1, 6)` in this context? The `range(1, 6)`",
+   " que le r\u00e9sultat est fix\u00e9 \u00e0 partir de la donn\u00e9e initiale. C'est un calcul qui est bas\u00e9 sur les r\u00e8gles de calcul et qui ne peut pas \u00eatre modifi\u00e9. Il est donc impossible de calculer des r\u00e9sultats qui",
+   " a common issue that can lead to data loss. To prevent such issues, it is essential to understand the causes and how to detect and fix them. In this article, we will discuss the causes of GPU data corruption and how to detect and",
+   " there lived a young man named Tom. He was a good student and always worked hard. He was also very kind and always helped others. One day, Tom was walking in the village when he saw a young woman with a baby in her",
+   " id IN (SELECT user_id FROM users WHERE id IN (SELECT user_id FROM users WHERE id IN (SELECT user_id FROM users WHERE id IN (SELECT user_id FROM users WHERE id IN (SELECT user_id FROM users WHERE id IN (",
+   " that a process is a collection of threads, and a thread is a single process. A process is a collection of threads that run concurrently, while a thread is a single process that runs concurrently. A process is a collection of threads that run",
+   " use the `reverse()` method. Here is an example:\n\n```javascript\nlet str = \"Hello World\";\nlet reversedStr = str.reverse();\nconsole.log(reversedStr); // Output: \"dlroW olleH\"\n```\n\n",
+   " carbon dioxide and water into oxygen and glucose. The process is a chemical reaction that occurs in the chloroplasts of plant cells. The process is a chemical reaction that occurs in the chloroplasts of plant cells. The process is a chemical"
+  ]
+ }
+}

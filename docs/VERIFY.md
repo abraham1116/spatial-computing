@@ -113,6 +113,32 @@ spatial attest verify report.json --pubkey <hex>
 spatial attest chain h.jsonl --pubkey <hex>
 ```
 
+## Measured: how far two devices agree (6 December 2026)
+
+Two experiments, both re-runnable (`benchmarks/bench_gemm_exactness.py`, `benchmarks/bench_replay.py`, results in `benchmarks/results/`), on one 2017 MacBook Pro.
+
+**A matrix product, integer against float, on the real CPU and the real Metal GPU** (64 x 64 outputs, K = 512, 3 seeds, 3 accumulation orders):
+
+| | int8 x int8 into int32 | float32, plain operands | float32, operands with an offset |
+|---|---|---|---|
+| vs the numpy reference | CPU and GPU **bit-identical in every case** | not compared | not compared |
+| CPU against GPU, share of equal outputs | 100 % | 6.8 to 8.2 % | 28.0 to 30.3 % |
+| same device, only the accumulation order changed | 100 % | CPU 5.2 to 6.0 %, GPU **100 %** | CPU 11.0 to 12.2 %, GPU 10.9 to 13.2 % |
+
+Integer addition is associative, so order, tiling and splitting over devices cannot change an integer sum (as long as it cannot wrap: for int8 products K must stay at or below 131,071). The GPU was order-invariant on the plain float twin only because, we infer, the compiler rewrote `(a*s1)*(b*s2)` as `(a*b)*s1*s2`, making the sum an exact integer one; the offset twin defeats that rewrite and the GPU becomes order-sensitive like the CPU. The rewrite is inferred from behaviour, not read in the generated code, and a first version of this experiment hid the effect behind too coarse an output resolution. `spatial screen` on (cpu, cpu, metal) calls the integer kernel healthy and flags the GPU on both float kernels: **a false alarm, nothing is faulty**, which is why exact mode is for integers and floats need a stated tolerance.
+
+**A real language model replayed under greedy decoding** (Qwen2.5-0.5B Q4_K_M in llama.cpp, CPU only, 2 vCPUs in a VM, 16 prompts, 48 tokens, temperature 0, fixed seed; model file sha256 `74a4da8c...`; baseline: 1 thread):
+
+| Server configuration | Identical completions | Share of text before the first difference |
+|---|---|---|
+| 1 thread again | 16 / 16 | 100 % |
+| 2 threads | 16 / 16 | 100 % |
+| batch 32 | 16 / 16 | 100 % |
+| flash attention | 16 / 16 | 100 % |
+| **8-bit quantised KV cache** (a different numeric path) | **2 / 16** | 43 % |
+
+We expected floating-point inference to diverge as the thread count changed; on this stack it did not (llama.cpp on CPU splits work by output row, not inside one dot product). Replay stayed exact while the numeric path was the same and broke as soon as it changed. This says nothing about CPU against GPU for a language model (no GPU was tested), other models, or servers with dynamic batching. Throughput varied from 0.8 to 14 tokens per second between runs and is not comparable.
+
 ## Limits
 
 - Exact mode requires identical shapes and, for integers, bit-for-bit equality; it is not
