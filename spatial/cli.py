@@ -240,12 +240,25 @@ def cmd_devices(a):
 
 
 def cmd_market(a):
-    from .market import MarketError, cheapest, cheapest_for, fetch_offers, spread_for, spread_vs
+    from .market import MarketError, cheapest, cheapest_for, fetch_offers, history, spread_for, spread_vs
+    if a.history:
+        snaps = history.read(a.history)
+        if not snaps:
+            print(f"spatial: no snapshots in {a.history}", file=sys.stderr)
+            return 1
+        print(f"{len(snaps)} snapshots, {snaps[0]['iso']} .. {snaps[-1]['iso']}")
+        for g in history.TRACKED:
+            s = history.summarize(snaps, g)
+            print(f"{g:9s} " + (f"min {s['min']:.3f}  max {s['max']:.3f}  latest {s['latest']:.3f} $/h per GPU ({s['samples']} samples)" if s else "never seen"))
+        return 0
     try:
         offers = fetch_offers()
     except MarketError as e:
         print(f"spatial: {e}", file=sys.stderr)
         return 1
+    if a.record:
+        history.record(a.record, offers, min_reliability=a.min_reliability)
+        print(f"snapshot of {len(offers)} offers appended to {a.record}")
     label = f"vertical {a.vertical!r}" if a.vertical else a.gpu
     try:
         if a.neocloud_usd_per_hour is not None:
@@ -334,7 +347,7 @@ def cmd_screen(a):
         ex[name] = faulty
         print(f"SIMULATED fault injected into '{name}' (a flipped bit; not a real hardware fault)")
     try:
-        r = screen(ex)
+        r = screen(ex, repeats=a.repeats)
     except VerificationError as e:
         print(f"spatial: {e}", file=sys.stderr)
         return 1
@@ -342,6 +355,42 @@ def cmd_screen(a):
         print(f"{x.name:10s} {x.status:13s} {x.seconds * 1000:8.1f} ms  {x.digest[:12] or x.error}")
     print(("HEALTHY: " if r.healthy else "UNHEALTHY: ") + r.reason)
     return 0 if r.healthy else 1
+
+
+def cmd_attest(a):
+    from . import attest
+    from .fabric import metal
+    from .kernel.library import LIBRARY
+    from .verify import kernel_executors, screen
+    key = a.key or attest.DEFAULT_KEY
+    try:
+        if a.action == "init":
+            print(f"key written to {key} (mode 600). Public key (share this one): {attest.init_key(key)}")
+            return 0
+        if a.action in ("verify", "chain"):
+            if not a.file:
+                print("spatial: give the file to check", file=sys.stderr)
+                return 1
+            v = attest.verify(json.loads(Path(a.file).read_text()), a.pubkey) if a.action == "verify" else attest.verify_chain(a.file, a.pubkey)
+            print(("OK: " if v.ok else "INVALID: ") + v.reason)
+            return 0 if v.ok else 1
+        priv = attest.load_key(key)                                  # action == "run"
+        devices = ["cpu", "cpu", "metal" if metal.available() else "cpu"] if a.devices == "auto" else a.devices.split(",")
+        params = json.loads(a.params)
+        rep = screen(kernel_executors(LIBRARY[a.family], devices, a.n, **params), repeats=a.repeats)
+        scope = {"test": "known-answer", "kernel": a.family, "n": a.n, "params": params, "devices": devices, "repeats": a.repeats}
+        signed = attest.sign(attest.build_report(rep, scope=scope, prev_hash=attest.last_hash(a.history) if a.history else None), priv)
+    except (attest.AttestError, ValueError, OSError) as e:
+        print(f"spatial: {e}", file=sys.stderr)
+        return 1
+    if a.out:
+        Path(a.out).write_text(json.dumps(signed, indent=1, sort_keys=True))
+    if a.history:
+        attest.append(a.history, signed)
+    print(("HEALTHY: " if rep.healthy else "UNHEALTHY: ") + rep.reason)
+    print(f"signed by public key {signed['pubkey']}; report {signed['report_sha256'][:16]}"
+          + (f"; written to {a.out}" if a.out else "") + (f"; appended to {a.history}" if a.history else ""))
+    return 0 if rep.healthy else 1
 
 
 def cmd_token(a):
@@ -423,6 +472,8 @@ def main(argv=None):
     p.add_argument("--vertical", choices=["render", "cloud_gaming"], help="a preset list of interchangeable GPUs for a market instead of one chip (render = 3D rendering/VFX render-farm cards; cloud_gaming = game-streaming rig cards)")
     p.add_argument("--min-reliability", type=float, default=0.5, help="Vast.ai's own 0..1 host score; a low-reliability offer is excluded by default")
     p.add_argument("--neocloud-usd-per-hour", type=float, default=None, help="your reference 'neocloud' price for this GPU: if given, prints the arbitrage spread instead of just the price")
+    p.add_argument("--record", metavar="FILE", help="also append a timestamped snapshot (cheapest tracked GPUs and verticals) to this JSONL file")
+    p.add_argument("--history", metavar="FILE", help="print min/max/latest per tracked GPU from a recorded file instead of reading the market (no network)")
     p.set_defaults(fn=cmd_market)
     p = sub.add_parser("automotive", help="place a task graph on a declared in-vehicle chip catalogue (software only, no real automotive silicon here)")
     p.add_argument("--file", required=True, help="JSON: {\"chips\":[{\"name\",\"flops_per_s\",\"power_w\",\"supports_npu\"}], \"tasks\":[{\"name\",\"flops\",\"needs_npu\",\"after\"}]}")
@@ -440,8 +491,22 @@ def main(argv=None):
     p.add_argument("--n", type=int, default=64)
     p.add_argument("--params", default='{"limit":300}', help="JSON kernel parameters")
     p.add_argument("--devices", default="auto", help="comma list (e.g. cpu,cpu,metal), or auto")
+    p.add_argument("--repeats", type=int, default=1, help="run each executor this many times; one that contradicts itself is reported 'unstable' (intermittent faults)")
     p.add_argument("--simulate-fault", type=int, default=None, metavar="INDEX", help="demo only: flip one bit in the output of the executor at INDEX")
     p.set_defaults(fn=cmd_screen)
+    p = sub.add_parser("attest", help="signed health attestation of a screening run, with a hash-chained history (integrity, not identity: see spatial/attest.py)")
+    p.add_argument("action", choices=["init", "run", "verify", "chain"])
+    p.add_argument("file", nargs="?", help="verify/chain: the report or history file")
+    p.add_argument("--key", help="private key file (default ~/.spatial/attest.key, mode 600)")
+    p.add_argument("--pubkey", help="verify/chain: the public key you expect (hex); without it the signer's identity is not established")
+    p.add_argument("--out", help="run: write the signed report here")
+    p.add_argument("--history", help="run: append to this chained history file")
+    p.add_argument("--family", default="collatz", choices=["mandelbrot", "collatz", "waves", "batch_score"])
+    p.add_argument("--n", type=int, default=64)
+    p.add_argument("--params", default='{"limit":300}')
+    p.add_argument("--devices", default="auto")
+    p.add_argument("--repeats", type=int, default=2)
+    p.set_defaults(fn=cmd_attest)
     p = sub.add_parser("agent", help="run a fleet agent: measure this machine, report to a hub, run allow-listed tasks")
     p.add_argument("--hub", required=True, help="host:port of the hub")
     p.add_argument("--token-file", required=True, help="shared secret file, or a scoped token with fleet:report,fleet:work")

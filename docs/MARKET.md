@@ -54,8 +54,20 @@ real rented, untrusted provider either.
 
 - One marketplace (Vast.ai). RunPod's equivalent catalog endpoint needs an API key (confirmed:
   an unauthenticated request returns HTTP 401), so it is not read here; a key could be added later.
-- The public `/bundles/` endpoint returned 64 offers in one real test run on 17 November 2026 —
-  likely a capped or sampled view, not Vast.ai's full live inventory (their authenticated search
-  may show more). Not confirmed against their own documentation.
+- The public `/bundles/` endpoint returns 64 offers, with `truncated: false`, on GET and on POST (checked on
+  6 December 2026), and rejects query parameters (`limit: Extra inputs are not permitted`). So 64 is that endpoint's
+  fixed public view, not a view it flags as cut. Whether their authenticated search shows more is not known: it was
+  not tried (no account).
 - `reliability` is Vast.ai's own host score, not independently verified by us.
-- No historical prices, no price alerts, no automatic rental: a single, real, point-in-time read.
+- No price alerts, no automatic rental. Without `--record` it is a single, real, point-in-time read; history exists only for what you record.
+
+## Price history
+
+```bash
+spatial market --record prices.jsonl      # reads the market AND appends one timestamped snapshot
+spatial market --history prices.jsonl     # min / max / latest per tracked GPU, no network
+```
+Each snapshot stores the cheapest sufficiently reliable per-GPU price for H100, A100, RTX 4090, RTX 5090 and for each
+vertical, plus how many offers were read. A gap in the file is a gap in the data; nothing is interpolated. A torn last
+line (process killed mid-write) is skipped when reading. This is only the start of a record: a quality-adjusted price
+index needs months of snapshots, repeated measurements on real hardware, and none of that exists yet.

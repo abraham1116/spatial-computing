@@ -92,6 +92,27 @@ paper); a few known-answer kernels find gross or systematic miscomputation, not 
 or AMD hardware. The comparison of results is only as independent as the executors: three runs on the same
 faulty chip agree with each other.
 
+## Replay of the real workload, and signed attestations (since 0.31.0)
+
+- **Replay beats known-answer.** ByteDance's OSDI 2026 paper studied 23 silent-data-corruption-defective GPUs from a production
+  cluster: corruption is data- and unit-specific, the ECC and thermal protections do not see it, and synthetic micro-benchmarks
+  miss over 60 % of the defective devices; their tool replays the exact workload and input data that triggered the failure.
+  `spatial screen` therefore treats the known-answer kernel as a first filter. `screen()` accepts any callable that returns an
+  array: give it your real job on each executor.
+- **`--repeats N`** runs each executor N times. One whose own runs disagree is reported `unstable` and left out of the vote
+  (an intermittent fault is invisible to a single run).
+- **`spatial attest`** signs a screening result (Ed25519) and chains reports in an append-only file, each report carrying
+  the hash of the previous one: editing or removing an old report breaks the chain. A signature proves integrity, **not
+  identity**: the public key travels with the report, so a verifier must pin the expected key (`--pubkey`) obtained another
+  way. The report states the scope that was run and its own limits, and leaves out host name and user.
+
+```bash
+spatial attest init                                  # private key in ~/.spatial/attest.key (mode 600); prints the public key only
+spatial attest run --out report.json --history h.jsonl --repeats 3
+spatial attest verify report.json --pubkey <hex>
+spatial attest chain h.jsonl --pubkey <hex>
+```
+
 ## Limits
 
 - Exact mode requires identical shapes and, for integers, bit-for-bit equality; it is not

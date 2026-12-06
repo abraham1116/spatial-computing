@@ -147,3 +147,48 @@ def test_cli_screen_with_a_simulated_fault_names_the_executor_and_exits_nonzero(
     assert main(["screen", "--devices", "cpu,cpu,cpu", "--n", "16", "--params", '{"limit":100}', "--simulate-fault", "1"]) == 1
     out = capsys.readouterr().out
     assert "SIMULATED fault" in out and "outlier" in out and "UNHEALTHY" in out and "cpu#1" in out
+
+
+# ---- repeats: a device that contradicts itself (intermittent fault, as in ByteDance's OSDI 2026 SDCHunter study) ----
+
+def test_an_executor_that_contradicts_itself_is_unstable_and_left_out_of_the_vote():
+    calls = {"n": 0}
+
+    def flaky():
+        calls["n"] += 1
+        return good() if calls["n"] % 2 else flipped()
+    r = screen({"a": good, "b": good, "c": flaky}, repeats=2)
+    assert not r.healthy and r.unstable == ("c",) and r.outliers == ()
+    assert {x.name: x.status for x in r.results} == {"a": "ok", "b": "ok", "c": "unstable"}
+    assert "unstable" in r.reason and r.majority is not None
+
+
+def test_one_run_cannot_see_an_intermittent_fault_but_repeats_can():
+    calls = {"n": 0}
+
+    def flaky():
+        calls["n"] += 1
+        return flipped() if calls["n"] == 2 else good()           # wrong only on the second run
+    assert screen({"a": good, "b": good, "c": flaky}).healthy
+    calls["n"] = 0
+    assert not screen({"a": good, "b": good, "c": flaky}, repeats=3).healthy
+
+
+def test_a_consistently_wrong_executor_is_an_outlier_not_unstable():
+    r = screen({"a": good, "b": good, "c": flipped}, repeats=3)
+    assert r.outliers == ("c",) and r.unstable == ()
+
+
+def test_repeats_must_be_positive():
+    with pytest.raises(VerificationError, match="repeats"):
+        screen({"a": good, "b": good}, repeats=0)
+
+
+def test_timing_is_the_median_of_the_repeats():
+    r = screen({"a": good, "b": good, "c": good}, clock=FakeClock(1.0, 2.0, 9.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0), repeats=3)
+    assert r.results[0].seconds == 2.0                            # median of 1, 2, 9 (not the mean, not the max)
+
+
+def test_cli_screen_repeats_flag_runs(capsys):
+    from spatial.cli import main
+    assert main(["screen", "--devices", "cpu,cpu,cpu", "--n", "16", "--params", '{"limit":100}', "--repeats", "3"]) == 0

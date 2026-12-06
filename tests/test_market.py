@@ -114,3 +114,57 @@ def test_vertical_finds_a_real_live_offer(vertical):
     c = cheapest_for(_LIVE_OFFERS, vertical)
     if c is not None:                                        # a real marketplace can genuinely have none in stock right now
         assert c.usd_per_hour_per_gpu > 0 and c.reliability >= 0.5
+
+
+# ---- price history (spatial.market.history): frozen fixture, no network ----
+
+def test_snapshot_records_cheapest_reliable_price_per_tracked_gpu_and_vertical():
+    from spatial.market import history
+    offers = parse_offers(FIXTURE)
+    s = history.snapshot(offers, now=1_700_000_000.0)
+    assert s["n_offers"] == len(offers) and s["iso"] == "2023-11-14T22:13:20Z"
+    assert s["gpus"]["H100"]["reliability"] >= 0.5 and s["gpus"]["H100"]["gpu"] == "H100 NVL"     # the 1.50 $/h trap offer (reliability 0.2) is excluded
+    assert set(s["verticals"]) == set(VERTICALS)
+    assert s["gpus"]["A100"] is None or s["gpus"]["A100"]["usd_h_per_gpu"] > 0
+
+
+def test_record_appends_and_read_returns_in_order(tmp_path):
+    from spatial.market import history
+    f = tmp_path / "sub" / "h.jsonl"
+    offers = parse_offers(FIXTURE)
+    history.record(f, offers, now=100.0)
+    history.record(f, offers, now=200.0)
+    snaps = history.read(f)
+    assert [s["ts"] for s in snaps] == [100.0, 200.0]
+
+
+def test_read_skips_a_torn_last_line_and_a_missing_file_is_empty(tmp_path):
+    from spatial.market import history
+    f = tmp_path / "h.jsonl"
+    history.record(f, parse_offers(FIXTURE), now=1.0)
+    with f.open("a") as fh:
+        fh.write('{"ts": 2.0, "gpus": {"H1')                     # process killed mid-write
+    assert len(history.read(f)) == 1
+    assert history.read(tmp_path / "nope.jsonl") == []
+
+
+def test_summarize_min_max_latest():
+    from spatial.market import history
+    snaps = [{"ts": 1, "gpus": {"H100": {"usd_h_per_gpu": 2.5}}}, {"ts": 2, "gpus": {"H100": None}},
+             {"ts": 3, "gpus": {"H100": {"usd_h_per_gpu": 2.0}}}]
+    s = history.summarize(snaps, "H100")
+    assert s == {"gpu": "H100", "samples": 2, "min": 2.0, "max": 2.5, "latest": 2.0, "first_ts": 1, "last_ts": 3}
+    assert history.summarize(snaps, "A100") is None
+
+
+def test_cli_market_record_then_history(tmp_path, capsys, monkeypatch):
+    import spatial.market as m
+    from spatial.cli import main
+    monkeypatch.setattr(m, "fetch_offers", lambda *a, **k: parse_offers(FIXTURE))
+    f = str(tmp_path / "h.jsonl")
+    assert main(["market", "--gpu", "H100", "--record", f]) == 0
+    assert "appended" in capsys.readouterr().out
+    assert main(["market", "--history", f]) == 0
+    out = capsys.readouterr().out
+    assert "1 snapshots" in out and "H100" in out and "latest" in out
+    assert main(["market", "--history", str(tmp_path / "missing.jsonl")]) == 1
